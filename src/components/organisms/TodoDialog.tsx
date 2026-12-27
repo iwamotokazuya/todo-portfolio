@@ -4,6 +4,7 @@ import type { Priority, TodoItem } from "../../types/todo";
 import { Button } from "../atoms/Button";
 import { DropdownMenu } from "../atoms/DropdownMenu";
 import { BaseDialog } from "../organisms/BaseDialog";
+import { MAX_TODO_CONTENT_LENGTH, MAX_TODO_TITLE_LENGTH, validateTodoForm } from "@/hooks/useTodoValidation";
 
 // コンポーネントが受け取るプロパティの型定義
 type Props = {
@@ -48,9 +49,11 @@ export const TodoDialog = ({ isOpen, onClose, onSave, editingTodo, isOverdue }: 
     setDueDateError("");
   }, [editingTodo, isOpen]);
 
+  const { trimmedTitle, titleError, contentError, isSubmitDisabled } = validateTodoForm(title, content);
+
    // 「登録する」または「変更を保存」ボタンが押されたときの処理
   const handleAction = async () => {
-    if (!title.trim()) return;
+    if (isSubmitDisabled) return;
 
     // ダイアログが開くたびに前のエラー表示をクリア
     setDueDateError("");
@@ -65,9 +68,9 @@ export const TodoDialog = ({ isOpen, onClose, onSave, editingTodo, isOverdue }: 
 
      // 編集モードならIDを添えて保存、新規ならそのまま保存
     if (isEditMode && editingTodo) {
-      success = await onSave({ title, content, dueDate, priority }, editingTodo.id);
+      success = await onSave({ title: trimmedTitle, content, dueDate, priority }, editingTodo.id);
     } else {
-      success = await onSave({ title, content, dueDate, priority });
+      success = await onSave({ title: trimmedTitle, content, dueDate, priority });
     }
     // 保存処理が成功した（trueが返ってきた）ときだけダイアログを閉じる
     if (success) {
@@ -97,23 +100,41 @@ export const TodoDialog = ({ isOpen, onClose, onSave, editingTodo, isOverdue }: 
         <Stack gap={4}>
           <Box>
             <Text fontSize="sm" fontWeight="bold" mb={1} color="fg">
-              タイトル <Text as="span" color="red.500">*</Text>
+              タイトル (30文字以内) <Text as="span" color="red.500">*</Text>
             </Text>
             <Input
               value={title}
+              maxLength={MAX_TODO_TITLE_LENGTH}
+              aria-invalid={Boolean(titleError)}
+              aria-describedby={titleError ? "todo-title-error" : undefined}
+              _invalid={{ borderColor: "red.500", borderWidth: "2px" }}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
             />
+            {titleError && (
+              <Text id="todo-title-error" fontSize="xs" color="red.500" mt={1}>
+                {titleError}
+              </Text>
+            )}
           </Box>
 
           <Box>
             <Text fontSize="sm" fontWeight="bold" mb={1} color="fg">
-              内容の詳細
+              内容の詳細 (100文字以内)
             </Text>
             <Textarea
               value={content}
+              maxLength={MAX_TODO_CONTENT_LENGTH}
+              aria-invalid={Boolean(contentError)}
+              aria-describedby={contentError ? "todo-content-error" : undefined}
+              _invalid={{ borderColor: "red.500", borderWidth: "2px" }}
               onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setContent(e.target.value)}
               rows={3}
             />
+            {contentError && (
+              <Text id="todo-content-error" fontSize="xs" color="red.500" mt={1}>
+                {contentError}
+              </Text>
+            )}
           </Box>
 
           <Box>
@@ -160,7 +181,7 @@ export const TodoDialog = ({ isOpen, onClose, onSave, editingTodo, isOverdue }: 
           <Button variant="outline" onClick={onClose}>
             閉じる
           </Button>
-          <Button colorPalette="teal" onClick={handleAction} disabled={!title.trim()}>
+          <Button colorPalette="teal" onClick={handleAction} disabled={isSubmitDisabled}>
             {isEditMode ? "変更を保存" : "登録する"}
           </Button>
         </HStack>

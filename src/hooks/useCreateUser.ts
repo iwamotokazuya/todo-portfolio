@@ -18,7 +18,7 @@ export const useCreateUser = () => {
 
         if (!querySnapshot.empty) {
           showMessage({
-            title: "このユーザー名はすでに使用されています",
+            title: "このユーザー名はすでに使用されています。",
             type: "error",
           });
           setLoading(false);
@@ -45,7 +45,7 @@ export const useCreateUser = () => {
       } catch (error) {
         console.error("ユーザー登録エラー:", error);
         showMessage({
-          title: "ユーザー登録に失敗しました",
+          title: "ユーザー登録に失敗しました。",
           type: "error",
         });
         setLoading(false);

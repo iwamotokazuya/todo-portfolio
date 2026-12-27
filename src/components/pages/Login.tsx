@@ -1,9 +1,10 @@
-import { Box, chakra, Container, Heading, Input, Link, Stack } from "@chakra-ui/react";
+import { Box, chakra, Container, Heading, Input, Link, Stack, Text } from "@chakra-ui/react";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../atoms/Button";
 import { useAuth } from "../../hooks/useAuth";
 import { CreateUserDialog } from "../organisms/CreateUserDialog";
+import { MAX_PASSWORD_LENGTH, MAX_USERNAME_LENGTH, validateAuthForm } from "@/hooks/useAuthValidation";
 
 export const Login = () => {
   // 入力されたユーザー名とパスワードの状態管理
@@ -15,18 +16,17 @@ export const Login = () => {
   const { login, loading } = useAuth();
   const navigate = useNavigate();
 
-  // バリデーション: ユーザー名が空（またはスペースのみ）、またはパスワードが8文字未満ならボタンを無効化
-  const isButtonDisabled = userName.trim() === "" || password.length < 8;
+  const { trimmedUserName, userNameError, passwordError, isSubmitDisabled } = validateAuthForm(userName, password);
 
   // フォーム送信時の処理
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault(); // ページの再読み込みを防ぐ
 
     // ボタンが無効な状態、またはすでにローディング中であれば何もしない
-    if (isButtonDisabled || loading) return;
+    if (isSubmitDisabled || loading) return;
 
     // 認証フックを呼び出し、ユーザー名とパスワードの結果を受け取る
-    const success = await login(userName.trim(), password);
+    const success = await login(trimmedUserName, password);
     // 認証に失敗した場合は中断
     if (!success) return;
 
@@ -46,31 +46,57 @@ export const Login = () => {
           <Stack gap={4}>
             <Box>
               <chakra.label htmlFor="userName" fontSize="sm" fontWeight="bold" mb={1} color="fg" display="block">
-                ユーザー名
+                ユーザー名 (15文字以内)
               </chakra.label>
               <Input
                 id="userName"
                 value={userName}
+                maxLength={MAX_USERNAME_LENGTH}
                 placeholder="ユーザー名を入力"
-                _focus={{ borderColor: "teal.500", boxShadow: "none" }}
-                _focusVisible={{ ring: 2, ringColor: "teal.500" }}
+                borderColor={userNameError ? "red.500" : undefined}
+                _focus={{
+                  borderColor: userNameError ? "red.500" : "teal.500",
+                  boxShadow: "none",
+                }}
+                _focusVisible={{
+                  ring: 2,
+                  ringColor: userNameError ? "red.500" : "teal.500",
+                }}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setUserName(e.target.value)}
               />
+              {userNameError && (
+                <Text mt={1} fontSize="xs" color="red.500">
+                  {userNameError}
+                </Text>
+              )}
             </Box>
 
             <Box>
               <chakra.label htmlFor="password" fontSize="sm" fontWeight="bold" mb={1} color="fg" display="block">
-                パスワード (8文字以上)
+                パスワード (8〜20文字以内)
               </chakra.label>
               <Input
                 id="password"
                 type="password"
                 value={password}
+                maxLength={MAX_PASSWORD_LENGTH}
                 placeholder="パスワードを入力"
-                _focus={{ borderColor: "teal.500", boxShadow: "none" }}
-                _focusVisible={{ ring: 2, ringColor: "teal.500" }}
+                borderColor={passwordError ? "red.500" : undefined}
+                _focus={{
+                  borderColor: passwordError ? "red.500" : "teal.500",
+                  boxShadow: "none",
+                }}
+                _focusVisible={{
+                  ring: 2,
+                  ringColor: passwordError ? "red.500" : "teal.500",
+                }}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
               />
+              {passwordError && (
+                <Text mt={1} fontSize="xs" color="red.500">
+                  {passwordError}
+                </Text>
+              )}
             </Box>
           </Stack>
 
@@ -78,7 +104,7 @@ export const Login = () => {
             type="submit"
             colorPalette="teal"
             w="full"
-            disabled={isButtonDisabled || loading}
+            disabled={isSubmitDisabled || loading}
             loading={loading}
           >
             ログイン
