@@ -1,7 +1,7 @@
 import { type FC, useState, type ChangeEvent, useEffect } from "react";
 import { Button, Input, VStack, Dialog, Field, Text } from "@chakra-ui/react";
-import { BaseDialog } from "../organisms//BaseDialog";
-import { useCreateUser } from "../../hooks/useCreateUser";
+import { BaseDialog } from "./BaseDialog";
+import { useCreateUser } from "@/hooks/useCreateUser";
 import { MAX_PASSWORD_LENGTH, MAX_USERNAME_LENGTH, validateAuthForm } from "@/hooks/useAuthValidation";
 
 type Props = {
