@@ -47,6 +47,7 @@ export const CreateUserDialog: FC<Props> = ({ isOpen, onClose }) => {
               placeholder="ユーザー名を入力"
               value={name}
               maxLength={MAX_USERNAME_LENGTH}
+              aria-invalid={Boolean(nameError)}
               borderColor={nameError ? "red.500" : undefined}
               _focus={{
                 borderColor: nameError ? "red.500" : "teal.500",
@@ -71,6 +72,7 @@ export const CreateUserDialog: FC<Props> = ({ isOpen, onClose }) => {
               placeholder="パスワードを入力"
               value={password}
               maxLength={MAX_PASSWORD_LENGTH}
+              aria-invalid={Boolean(passwordError)}
               borderColor={passwordError ? "red.500" : undefined}
               _focus={{
                 borderColor: passwordError ? "red.500" : "teal.500",

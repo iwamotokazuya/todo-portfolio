@@ -53,6 +53,7 @@ export const Login = () => {
                 value={userName}
                 maxLength={MAX_USERNAME_LENGTH}
                 placeholder="ユーザー名を入力"
+                aria-invalid={Boolean(userNameError)}
                 borderColor={userNameError ? "red.500" : undefined}
                 _focus={{
                   borderColor: userNameError ? "red.500" : "teal.500",
@@ -81,6 +82,7 @@ export const Login = () => {
                 value={password}
                 maxLength={MAX_PASSWORD_LENGTH}
                 placeholder="パスワードを入力"
+                aria-invalid={Boolean(passwordError)}
                 borderColor={passwordError ? "red.500" : undefined}
                 _focus={{
                   borderColor: passwordError ? "red.500" : "teal.500",
